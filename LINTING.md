@@ -20,17 +20,20 @@ planned by `ci.toml`. Failing format is fixable with `soldr cargo fmt
 --all`; failing clippy points at a real issue (a denied warning, an
 unused-result, etc.).
 
-## Python
+## Python (`GATE-020`)
 
-One gate covering lint + format:
+Two gates covering lint, formatting, and static type checking (legacy `pylint`
+is retired per `forge-ci/ci.yml#598`):
 
-| Gate              | Command                                                                |
-|-------------------|--------------------------------------------------------------------------|
-| `./ci.py ruff`    | `ruff check` + `ruff format --check` over `src tests ci action ci.py lint test install` |
+| Gate                   | Command                                                                                         |
+|------------------------|-------------------------------------------------------------------------------------------------|
+| `./ci.py ruff`         | `ruff check` (with `I` import-sorting) + `ruff format --check` over Python sources and scripts |
+| `./ci.py basedpyright` | `basedpyright` (`[tool.basedpyright]` in `pyproject.toml`) over Python sources and scripts      |
 
-`ruff` is provisioned at script-time via `uv run --no-project --with
-ruff==<pin>`, so it never triggers a soldr-backend wheel build to lint
-a few `.py` files.
+Both tools are provisioned at script-time via `uv run --no-project --with
+<tool>==<pin>`, so they never trigger a soldr-backend wheel build to lint
+Python files. Combined entry point for `ci-attestations.yml`'s `py-static`
+lane: `python3 ci/py_static.py`.
 
 ## LOC Budget
 
@@ -57,17 +60,12 @@ If you add new tooling:
 - once a future round adds `.github/workflows/ci.yml`, also add a step
   there — none exists on this branch yet
 
-## What's intentionally NOT here (yet)
+## What's intentionally NOT here
 
-- **`mypy` / `pyright`.** Type-checking the thin Python surface adds
-  more noise than signal for a template; downstream consumers that
-  grow real Python should add a gate. Pattern: `ci/gates/pyright.py`
-  with `subprocess.run(["uv", "run", "--no-project", "--with",
-  "pyright", "pyright", "src", "tests"])`.
-- **Cross-target `soldr lint rust/all` / Dylint as a gate.** `ci.toml`
-  declares the shape (`[lint.dylint]`) this template is building
-  toward — one Linux job, one check-only pass per declared platform,
-  no baseline — but it isn't wired into `ci/gates/` yet. See
-  [zackees/ci.yml#6](https://github.com/zackees/ci.yml/issues/6)'s
-  Dylint use case for the plan and the caching/timing work still
-  needed before it lands here.
+- **Legacy Python linters (`pylint`, `mypy`, `flake8`, `black`, `isort`, upstream `pyright`).**
+  Banned fleet-wide by `GATE-020`; use `ruff` and `basedpyright` instead.
+- **Unified multi-target Rust lint (`soldr lint rust --check --cross-dylint`).**
+  Declared in `Cargo.toml` (`[workspace.metadata.soldr]`,
+  `[workspace.metadata.soldr.lint]`, `[workspace.metadata.dylint]`) and
+  `ci-attestations.yml` (`run: soldr`), and run by both optional `./push`
+  (`prooft --push`) and the remote `ci.yml:dylint` job (`RUST-034`).

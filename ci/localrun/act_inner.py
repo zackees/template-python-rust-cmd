@@ -174,9 +174,10 @@ def main(argv: list[str] | None = None) -> int:
     runner_tag: str = request["runner_tag"]
     extra_git_mount: str | None = request.get("extra_git_mount")
 
+    lane_results: list[dict[str, object]] = []
     result: dict[str, object] = {
         "ok": True,
-        "lanes": [],
+        "lanes": lane_results,
         "runner_image_build_seconds": None,
     }
     try:
@@ -216,7 +217,7 @@ def main(argv: list[str] | None = None) -> int:
                 extra_git_mount=extra_git_mount,
             )
             succeeded = exit_code == 0
-            result["lanes"].append(
+            lane_results.append(
                 {
                     "id": lane,
                     "seconds": seconds,

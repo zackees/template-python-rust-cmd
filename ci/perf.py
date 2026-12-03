@@ -365,8 +365,10 @@ def cmd_fetch_baseline(args: argparse.Namespace) -> int:
     on_branch.sort(key=lambda c: c.created_at, reverse=True)
 
     for candidate in on_branch:
+        if candidate.workflow_run_id is None:
+            continue
         try:
-            if not _run_succeeded(args.repo, token, candidate.workflow_run_id):  # type: ignore[arg-type]
+            if not _run_succeeded(args.repo, token, candidate.workflow_run_id):
                 continue
             if _download_artifact_json(
                 args.repo, token, candidate.artifact_id, out_path

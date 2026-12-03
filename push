@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""Optional client-side lint attestation and lease push via prooft (GATE-014/019/020).
+
+Plain `git push` and Web UI edits are always allowed; CI runs lint automatically
+for unattested commits. Running `./push` runs the lint-stage lanes declared in
+`ci-attestations.yml` (offloading Rust lint via `SOLDR_REMOTE_BUILD=1` when
+configured), stamps compact JSON `Ci-Attestation:` commit trailers, and pushes
+with `--force-with-lease`. Product tests always run in CI (GATE-019).
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+
+PROOFT = (
+    "git+https://github.com/forge-ci/prooft@a129070b29dfc05fddd4efe39fb151e584c03451"
+)
+
+
+def main() -> int:
+    env = dict(os.environ)
+    env.setdefault("SOLDR_REMOTE_BUILD", "1")
+    cmd = ["uvx", "--from", PROOFT, "prooft", "--push", *sys.argv[1:]]
+    os.execvpe(cmd[0], cmd, env)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -86,7 +86,8 @@ bounds what the workflow may do and how it plans each run.
 ./ci.py all               # every gate, continue past failures
 ./ci.py --list             # show registered gates
 ./test                    # soldr cargo test + uv sync (soldr backend) + pytest
-./lint                    # convenience: fmt + clippy + ruff
+./lint                    # convenience: fmt + clippy + ruff + basedpyright
+./push                    # optional: attest lint via prooft --push and lease-push
 ```
 
 ## CI
@@ -132,31 +133,25 @@ qualified execution evidence and writes tree/parent/input-bound commit
 trailers only after success. Repeating an unchanged qualified local run may
 reuse its fresh lane receipts. Start from a clean committed tree.
 
-`ci-attestations.yml` maps only fast and Dylint checks. The hosted verifier
-and shared CI OK aggregator independently check the immutable PR-base policy
-and head proof before crediting a skipped job. Remote cache maintenance and
-its reusable precheck caller remain required. Title tags, forks, audit
-samples, missing proof and changed trust surfaces force remote execution;
-main pushes and release dispatches never use local-attestation skips.
-Unattested developer heads remain allowed in the pilot and run remotely
-(`mode = "shadow"`). The independent end-to-end pilot is being qualified in
-[zackees/ci.yml#362](https://github.com/zackees/ci.yml/issues/362). Bosn owns the pinned act2
-binary, frozen Git snapshot, isolated Docker engine, action/cache storage,
-logs and cleanup. The legacy host-socket `act-run` stack is no longer used.
-`--lanes` requests selected-job diagnostics, never a full PR proof.
-`--title` (with `--lanes`) is passed as `--pr-title` to Bosn's event adapter. Native coverage
-selected by that title remains required; unsupported runners must fail
-rather than being reported as passed. Ordinary PRs retain their existing
-coverage and release validation remains the original full release workflow.
+`ci-attestations.yml` is a standalone lint-only attestation definition
+(`forge-ci/ci.yml#613`, zero `local-gate.toml` required). Client-side
+attestation via `./push` (`prooft --push`, defaulting `SOLDR_REMOTE_BUILD=1`)
+is strictly optional: plain `git push` and Web UI edits are always accepted and
+run `ci.yml:dylint` cleanly in CI. Product tests (`ci.yml:fast`,
+`platform-run`) always run in CI (`GATE-019`). The hosted `verify` job and
+`CI OK` aggregator independently check the immutable PR-base policy and head
+proof before crediting a skipped `dylint` job; title tags, forks, audit
+samples, missing proof, and changed trust surfaces force remote execution, and
+main pushes and release dispatches never skip on client attestations.
 
-The `dylint` job is also the remote lint job (fmt, clippy, ruff, pylint
-steps, then Dylint); its Dylint logic lives in `ci/dylint.py` (host + every
-declared cross target, one Linux job — `soldr dylint prepare --target T`
-then `soldr cargo dylint`, never a bare `cargo`/`cargo-dylint` call). The
-`fast` job's logic lives in `ci/fast.py`. `.github/actions/soldr/` is the
-ONLY `zackees/setup-soldr` call site (`ci.toml`'s
-`[allow] setup-soldr.only-in`) — see its README before adding a lane that
-needs a new setup-soldr input.
+The `dylint` job is the unified remote lint job: fail-fast Python static checks
+(`ruff check` with `I`, `ruff format --check`, and `basedpyright` per
+`GATE-020`), followed by a single `soldr lint rust --check --cross-dylint` pass
+(`RUST-034`: `fmt`, cross-target `clippy`, and cross-target `dylint` across
+every `[workspace.metadata.soldr].targets` triple). The `fast` job's logic
+lives in `ci/fast.py`. `.github/actions/soldr/` is the ONLY
+`forge-ci/setup-soldr` call site (`ci.toml`'s `[allow] setup-soldr.only-in`) —
+see its README before adding a lane that needs a new setup-soldr input.
 
 For the full design rationale see
 [zackees/zccache#835](https://github.com/zackees/zccache/issues/835)

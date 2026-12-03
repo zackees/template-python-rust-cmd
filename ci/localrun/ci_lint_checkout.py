@@ -21,7 +21,7 @@ from pathlib import Path
 
 import tomllib
 
-CI_LINT_REMOTE = "https://github.com/zackees/ci.yml.git"
+CI_LINT_REMOTE = "https://github.com/forge-ci/ci.yml.git"
 _LINTER_RE = re.compile(r"^([\w.-]+/[\w.-]+)@([0-9a-fA-F]{40})$")
 
 
@@ -139,7 +139,7 @@ def ensure_ci_lint(
     fetch = _run(["git", "fetch", "--depth", "1", "origin", sha], cwd=ci_lint_dir)
     if fetch.returncode != 0:
         raise CiLintCheckoutError(
-            f"git fetch of zackees/ci.yml@{sha} failed: {fetch.stderr.strip()}"
+            f"git fetch of forge-ci/ci.yml@{sha} failed: {fetch.stderr.strip()}"
         )
     checkout = _run(
         ["git", "checkout", "-q", "--detach", "FETCH_HEAD"], cwd=ci_lint_dir

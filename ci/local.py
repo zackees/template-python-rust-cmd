@@ -24,10 +24,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-# pylint: disable-next=wrong-import-position
 from ci.localrun.act_orchestrate import run_act  # noqa: E402
-
-# pylint: disable-next=wrong-import-position
 from ci.localrun.precheck import run_precheck  # noqa: E402
 
 

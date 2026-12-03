@@ -88,11 +88,11 @@ def _read_index(bolt_db: Path) -> list[CacheIndexEntry]:
             by_id[rid] = obj
     return [
         CacheIndexEntry(
-            id=obj["id"],
-            key=obj["key"],
-            cache_size=obj["cacheSize"],
-            complete=obj["complete"],
-            used_at=obj["usedAt"],
+            id=int(str(obj["id"])),
+            key=str(obj["key"]),
+            cache_size=int(str(obj["cacheSize"])),
+            complete=bool(obj["complete"]),
+            used_at=int(str(obj["usedAt"])),
         )
         for obj in by_id.values()
         if obj["complete"]
