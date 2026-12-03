@@ -1,22 +1,19 @@
-"""Local gate entry point: `python ci/local_gate.py --lane <id>`.
+"""Local lane entry point: `python ci/local_gate.py --lane <id>`.
 
-`local-gate.toml` declares every lane as this one command plus
-`--lane <id>` (GATE-007: the lanes together are the gate). Two kinds of
-lane exist:
+Two kinds of lane exist:
 
 * `precheck` and `fast` replay their `.github/workflows/ci.yml` job through
   Bosn -> act2 (`bosn ci run ... --job <id> --json`). The process is
-  replaced by Bosn, so its `--json` report reaches stdout untouched for the
-  `[gate.replay]` evidence check.
-* `lint` runs on the host. Lint never runs under Bosn: a container
-  replay's caching semantics break this machine. `soldr lint` covers
-  formatting, Clippy (host plus every `[workspace.metadata.soldr].targets`
-  triple) and every Dylint library (`[workspace.metadata.dylint]`, also
-  per declared cross target via `--cross-dylint`); ruff and pylint then run
-  through uv exactly as `./ci.py ruff` / `./ci.py pylint` do, after
-  `ci/fast.py python-sync` builds `_native` for pylint. Together that is
-  every check the remote `ci.yml:dylint` job (the repository's lint job)
-  runs, and the Bosn-replayed `fast` job runs none of them.
+  replaced by Bosn, so its `--json` report reaches stdout untouched.
+* `lint` runs on the host. Lint never runs under Bosn (`GATE-016`):
+  `soldr lint` covers formatting, Clippy (host plus every
+  `[workspace.metadata.soldr].targets` triple) and every Dylint library
+  (`[workspace.metadata.dylint]`, also per declared cross target via
+  `--cross-dylint`); `ci/py_static.py` then runs `ruff check` (with `I`),
+  `ruff format --check`, and `basedpyright` (`GATE-020`). Together that is
+  every check the remote `ci.yml:dylint` job runs, and the Bosn-replayed
+  `fast` job runs none of them. For optional client-side attestation and push,
+  use `./push` (`prooft --push`) against standalone `ci-attestations.yml`.
 
 With no `--lane`, every lane runs in declaration order and the first failure
 stops the run.
@@ -37,10 +34,8 @@ LANES = (*BOSN_LANES, LINT_LANE)
 
 
 LINT_COMMANDS: tuple[tuple[str, ...], ...] = (
+    ("python3", "ci/py_static.py"),
     ("soldr", "lint", "rust", "--check", "--cross-dylint"),
-    ("python3", "ci/gates/ruff.py"),
-    ("python3", "ci/fast.py", "python-sync"),
-    ("python3", "ci/gates/pylint.py"),
 )
 
 
@@ -84,7 +79,7 @@ def _run_lane(lane: str) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--lane", choices=LANES, default=None)
     args = parser.parse_args(argv)
 

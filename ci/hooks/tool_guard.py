@@ -112,7 +112,7 @@ SHELL_TOOL_NAMES = {
 }
 
 
-def _extract_command(data: dict) -> str:
+def _extract_command(data: dict[str, object]) -> str:
     tool_input = data.get("tool_input") or data.get("toolInput") or {}
     if isinstance(tool_input, str):
         return tool_input

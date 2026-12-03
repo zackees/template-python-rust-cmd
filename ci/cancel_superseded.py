@@ -92,7 +92,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     repo = os.environ["GITHUB_REPOSITORY"]
     current_doc = _api(f"repos/{repo}/actions/runs/{os.environ['GITHUB_RUN_ID']}")
-    current = Run.from_json(current_doc)  # type: ignore[arg-type]
+    current = Run.from_json(current_doc)  # pyright: ignore[reportArgumentType]
     workflow = current_doc["workflow_id"]
     runs: list[Run] = []
     for status in LIVE:
@@ -100,7 +100,9 @@ def main(argv: list[str] | None = None) -> int:
             f"repos/{repo}/actions/workflows/{workflow}/runs"
             f"?event=merge_group&status={status}&per_page=100"
         )
-        runs += [Run.from_json(doc) for doc in listing.get("workflow_runs", [])]  # type: ignore[union-attr]
+        raw_runs = listing.get("workflow_runs", [])
+        if isinstance(raw_runs, list):
+            runs += [Run.from_json(doc) for doc in raw_runs]
     stale = superseded(runs, current)
     print(
         f"PR #{queue_pr(current.head_branch)}: cancelling {len(stale)} superseded queue run(s): {stale}"

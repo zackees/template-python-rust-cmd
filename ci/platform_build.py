@@ -302,8 +302,8 @@ def cmd_stage(args: argparse.Namespace) -> int:  # noqa: C901
     print(
         f"staged {len(staged)} test binaries + cli + wheel for lane '{args.lane_id}' ({args.target}) -> {stage_dir}"
     )
-    for b in manifest["binaries"]:
-        print(f"  {b['name']:<32} {b['file']}")
+    for b in sorted(staged, key=lambda s: s.name):
+        print(f"  {b.name:<32} {b.staged_path}")
     print(f"  cli_binary                      {cli_relpath}")
     print(f"  wheel                           {manifest['wheel']}")
     return 0
