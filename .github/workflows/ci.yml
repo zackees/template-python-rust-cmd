@@ -58,7 +58,7 @@ jobs:
   cancel-superseded:
     name: Cancel superseded queue runs
     if: ${{ !cancelled() && github.event_name == 'merge_group' }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.FORGE_QUICK_LABELS != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON(vars.FORGE_QUICK_LABELS) || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions:
       contents: read
@@ -90,7 +90,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: forge-ci/ci.yml
-          ref: f8fc3b6771d6fb9ca5444d86e7a88ef04a3057b7
+          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
           path: .ci-lint
           persist-credentials: false
       - name: Verify local gate and decide per-job skips
@@ -151,7 +151,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: f8fc3b6771d6fb9ca5444d86e7a88ef04a3057b7
+          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
           path: .ci-lint
           persist-credentials: false
 
@@ -210,7 +210,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: forge-ci/ci.yml
-          ref: f8fc3b6771d6fb9ca5444d86e7a88ef04a3057b7
+          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
           path: .ci-lint
           persist-credentials: false
 
@@ -269,7 +269,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: f8fc3b6771d6fb9ca5444d86e7a88ef04a3057b7
+          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
           path: .ci-lint
           persist-credentials: false
 
@@ -515,7 +515,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: f8fc3b6771d6fb9ca5444d86e7a88ef04a3057b7
+          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
           path: .ci-lint
           persist-credentials: false
 
@@ -625,7 +625,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: f8fc3b6771d6fb9ca5444d86e7a88ef04a3057b7
+          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
           path: .ci-lint
           persist-credentials: false
 
@@ -749,7 +749,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: f8fc3b6771d6fb9ca5444d86e7a88ef04a3057b7
+          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
           path: .ci-lint
           persist-credentials: false
 
@@ -864,7 +864,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: f8fc3b6771d6fb9ca5444d86e7a88ef04a3057b7
+          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
           path: .ci-lint
           persist-credentials: false
 
@@ -992,7 +992,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: f8fc3b6771d6fb9ca5444d86e7a88ef04a3057b7
+          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
           path: .ci-lint
           persist-credentials: false
 
@@ -1095,7 +1095,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: f8fc3b6771d6fb9ca5444d86e7a88ef04a3057b7
+          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
           path: .ci-lint
           persist-credentials: false
 
@@ -1135,7 +1135,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: f8fc3b6771d6fb9ca5444d86e7a88ef04a3057b7
+          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
           path: .ci-lint
           persist-credentials: false
 
@@ -1203,7 +1203,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: f8fc3b6771d6fb9ca5444d86e7a88ef04a3057b7
+          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
           path: .ci-lint
           persist-credentials: false
 
@@ -1264,7 +1264,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: f8fc3b6771d6fb9ca5444d86e7a88ef04a3057b7
+          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
           path: .ci-lint
           persist-credentials: false
 
@@ -1323,7 +1323,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: f8fc3b6771d6fb9ca5444d86e7a88ef04a3057b7
+          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
           path: .ci-lint
           persist-credentials: false
 
