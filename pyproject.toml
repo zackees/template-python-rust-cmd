@@ -32,13 +32,13 @@ dependencies = []
 
 [dependency-groups]
 dev = [
-    "basedpyright>=1.40.0",
+    "pyrighter @ https://github.com/forge-ci/pyrighter/releases/download/v0.3.0/pyrighter-0.3.0-py3-none-any.whl",
     "pytest>=8.0.0",
     "ruff>=0.8.0",
 ]
 
 # forge-ci/ci.yml GATE-020 / GEN-004: the `dylint` (lint) job runs
-# `basedpyright`, `ruff check` (with `I` import-sorting), and
+# `pyrighter`, `ruff check` (with `I` import-sorting), and
 # `ruff format --check` over src/, tests/, ci/, action/, and root Python
 # scripts. Read with `--config pyproject.toml` (never `--isolated`, which
 # would ignore this file too) by ci/gates/ruff.py.
@@ -71,7 +71,7 @@ known-first-party = ["template_python_rust_cmd", "ci"]
 # extension with a checked-in `.pyi` stub (`src/template_python_rust_cmd/_native.pyi`),
 # so `reportMissingModuleSource` is disabled to allow type checking without a
 # prior Rust build.
-[tool.basedpyright]
+[tool.pyrighter]
 typeCheckingMode = "basic"
 pythonVersion = "3.11"
 extraPaths = ["src"]

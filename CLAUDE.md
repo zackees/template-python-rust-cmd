@@ -86,7 +86,7 @@ bounds what the workflow may do and how it plans each run.
 ./ci.py all               # every gate, continue past failures
 ./ci.py --list             # show registered gates
 ./test                    # soldr cargo test + uv sync (soldr backend) + pytest
-./lint                    # convenience: fmt + clippy + ruff + basedpyright
+./lint                    # convenience: fmt + clippy + ruff + pyrighter
 ./push                    # optional: attest lint via prooft --push and lease-push
 ```
 
@@ -145,7 +145,7 @@ samples, missing proof, and changed trust surfaces force remote execution, and
 main pushes and release dispatches never skip on client attestations.
 
 The `dylint` job is the unified remote lint job: fail-fast Python static checks
-(`ruff check` with `I`, `ruff format --check`, and `basedpyright` per
+(`ruff check` with `I`, `ruff format --check`, and `pyrighter` per
 `GATE-020`), followed by a single `soldr lint rust --check --cross-dylint` pass
 (`RUST-034`: `fmt`, cross-target `clippy`, and cross-target `dylint` across
 every `[workspace.metadata.soldr].targets` triple). The `fast` job's logic

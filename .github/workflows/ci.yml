@@ -75,7 +75,7 @@ jobs:
 
   verify:
     name: Verify local attestation
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.FORGE_QUICK_LABELS != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON(vars.FORGE_QUICK_LABELS) || 'ubuntu-24.04' }}
     timeout-minutes: 5
     outputs:
       attested: ${{ steps.verify.outputs.attested }}
@@ -90,7 +90,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: forge-ci/ci.yml
-          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
+          ref: 9b4a79f6e37f49f4ac8e4df126127e19fcaeb848
           path: .ci-lint
           persist-credentials: false
       - name: Verify local gate and decide per-job skips
@@ -151,7 +151,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
+          ref: 9b4a79f6e37f49f4ac8e4df126127e19fcaeb848
           path: .ci-lint
           persist-credentials: false
 
@@ -210,7 +210,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: forge-ci/ci.yml
-          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
+          ref: 9b4a79f6e37f49f4ac8e4df126127e19fcaeb848
           path: .ci-lint
           persist-credentials: false
 
@@ -269,7 +269,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
+          ref: 9b4a79f6e37f49f4ac8e4df126127e19fcaeb848
           path: .ci-lint
           persist-credentials: false
 
@@ -339,7 +339,7 @@ jobs:
           PYTHONPATH: .ci-lint
         run: python3 ci/cache_delta.py apply --build-cache-path "${{ steps.setup-soldr.outputs.build-cache-path }}" --delta-archive "${{ steps.delta-prep.outputs.delta-archive-path }}" --base-manifest "${{ steps.delta-prep.outputs.base-manifest-path }}"
 
-      # fmt, clippy, ruff, basedpyright, and dylint run in the `dylint` job,
+      # fmt, clippy, ruff, pyrighter, and dylint run in the `dylint` job,
       # not here: lint never runs under Bosn (`GATE-016`), and attested lint
       # skips only `dylint`, while `fast` always runs product tests (`GATE-019`).
       - name: Build + capture compiler-artifact JSON
@@ -450,8 +450,8 @@ jobs:
       - name: ruff format --check (GATE-020 / GEN-004)
         run: uv run --no-project --with ruff==0.15.18 ruff format --check --config pyproject.toml src tests ci action ci.py lint test install push
 
-      - name: basedpyright (GATE-020 / GEN-004; replaces retired pylint)
-        run: uv run --no-project --with basedpyright==1.40.2 --with pytest --with pyyaml basedpyright src tests ci action ci.py lint test install push
+      - name: pyrighter (GATE-020 / GEN-004; replaces retired pylint)
+        run: uv run --no-project --with https://github.com/forge-ci/pyrighter/releases/download/v0.3.0/pyrighter-0.3.0-py3-none-any.whl --with pytest --with pyyaml pyrighter --baselinemode lock src tests ci action ci.py lint test install push # ci-lint: allow GEN-039 pyrighter wheel invoked via uv until soldr ships built-in pyrighter
 
       - name: Resolve Dylint cross targets
         id: dylint-targets
@@ -463,7 +463,7 @@ jobs:
           dylint: "true"
           # Pinned explicitly to a catalogued nightly Dylint driver matching
           # dylints/platform_boundary/rust-toolchain.toml.
-          dylint-toolchain: "nightly-2026-08-15"
+          dylint-toolchain: "nightly-2026-11-13"
           dylint-targets: ${{ steps.dylint-targets.outputs.targets }}
           prebuild-deps: "none"
           verify-compile-cache: "warn"
@@ -503,7 +503,7 @@ jobs:
         # top-level `matrix.*` properties instead) -- this is what makes
         # `matrix.lane.id`/`.target`/`.runs_on`/`.suites` (used throughout
         # this job and in its own display name above) valid.
-        lane: ${{ fromJSON(needs.precheck.outputs.platform_lanes_todo_json) }}
+        lane: ${{ fromJSON(needs.precheck.outputs.platform_lanes_todo_json || '[]') }}
     env:
       CARGO_INCREMENTAL: "0"
     steps:
@@ -515,7 +515,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
+          ref: 9b4a79f6e37f49f4ac8e4df126127e19fcaeb848
           path: .ci-lint
           persist-credentials: false
 
@@ -615,7 +615,7 @@ jobs:
         # top-level `matrix.*` properties instead) -- this is what makes
         # `matrix.lane.id`/`.target`/`.runs_on`/`.suites` (used throughout
         # this job and in its own display name above) valid.
-        lane: ${{ fromJSON(needs.precheck.outputs.platform_lanes_todo_json) }}
+        lane: ${{ fromJSON(needs.precheck.outputs.platform_lanes_todo_json || '[]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -625,7 +625,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
+          ref: 9b4a79f6e37f49f4ac8e4df126127e19fcaeb848
           path: .ci-lint
           persist-credentials: false
 
@@ -749,7 +749,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
+          ref: 9b4a79f6e37f49f4ac8e4df126127e19fcaeb848
           path: .ci-lint
           persist-credentials: false
 
@@ -864,7 +864,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
+          ref: 9b4a79f6e37f49f4ac8e4df126127e19fcaeb848
           path: .ci-lint
           persist-credentials: false
 
@@ -972,7 +972,7 @@ jobs:
   release-verify:
     name: release-verify
     needs: [precheck, release-guard, release-linux-x64, platform-build, platform-run, release-musl-smoke]
-    if: ${{ !cancelled() && !failure() && github.event.action != 'closed' && fromJSON(needs.precheck.outputs.plan).publish != 'none' }}
+    if: ${{ !cancelled() && !failure() && github.event.action != 'closed' && fromJSON(needs.precheck.outputs.plan || '{}').publish != 'none' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -992,7 +992,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
+          ref: 9b4a79f6e37f49f4ac8e4df126127e19fcaeb848
           path: .ci-lint
           persist-credentials: false
 
@@ -1078,7 +1078,7 @@ jobs:
     # `github.event_name == 'workflow_dispatch'` makes the confinement literal
     # (GATE-012: an `id-token: write` job never gates a PR) instead of
     # resting on the plan alone; oidc-check below expects that event anyway.
-    if: ${{ !cancelled() && !failure() && github.event_name == 'workflow_dispatch' && fromJSON(needs.precheck.outputs.plan).publish == 'mock' }}
+    if: ${{ !cancelled() && !failure() && github.event_name == 'workflow_dispatch' && fromJSON(needs.precheck.outputs.plan || '{}').publish == 'mock' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: pypi
@@ -1095,7 +1095,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
+          ref: 9b4a79f6e37f49f4ac8e4df126127e19fcaeb848
           path: .ci-lint
           persist-credentials: false
 
@@ -1119,7 +1119,7 @@ jobs:
   perf:
     name: perf
     needs: [precheck, cache-maint]
-    if: ${{ !cancelled() && !failure() && github.event.action != 'closed' && contains(fromJSON(needs.precheck.outputs.suites_json), 'perf') }}
+    if: ${{ !cancelled() && !failure() && github.event.action != 'closed' && contains(fromJSON(needs.precheck.outputs.suites_json || '[]'), 'perf') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -1135,7 +1135,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
+          ref: 9b4a79f6e37f49f4ac8e4df126127e19fcaeb848
           path: .ci-lint
           persist-credentials: false
 
@@ -1187,7 +1187,7 @@ jobs:
   init:
     name: init
     needs: [precheck, cache-maint]
-    if: ${{ !cancelled() && !failure() && github.event.action != 'closed' && contains(fromJSON(needs.precheck.outputs.fast_suites_json), 'init') }}
+    if: ${{ !cancelled() && !failure() && github.event.action != 'closed' && contains(fromJSON(needs.precheck.outputs.fast_suites_json || '[]'), 'init') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
@@ -1203,7 +1203,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
+          ref: 9b4a79f6e37f49f4ac8e4df126127e19fcaeb848
           path: .ci-lint
           persist-credentials: false
 
@@ -1264,7 +1264,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
+          ref: 9b4a79f6e37f49f4ac8e4df126127e19fcaeb848
           path: .ci-lint
           persist-credentials: false
 
@@ -1323,7 +1323,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: forge-ci/ci.yml
-          ref: dbe7551a381fc67dc0bbbf6c01d13574fc32a9f8
+          ref: 9b4a79f6e37f49f4ac8e4df126127e19fcaeb848
           path: .ci-lint
           persist-credentials: false
 

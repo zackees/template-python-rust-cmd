@@ -39,7 +39,7 @@ def test_ci_attestations_declares_soldr_and_gate_020_python_lint_only() -> None:
         "run: soldr",
         "stage: lint",
         "rust/all/lint: {lane: rust}",
-        "python/all/basedpyright: {lane: py-static}",
+        "python/all/pyrighter: {lane: py-static}",
         "python/all/ruff-check: {lane: py-static}",
         "python/all/ruff-format: {lane: py-static}",
         "ci.yml:dylint:",
@@ -84,7 +84,7 @@ def test_act_refuses_lint_jobs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
 LINT_RUN_FRAGMENTS = (
     "ruff check",
     "ruff format --check",
-    "basedpyright",
+    "pyrighter",
     "soldr lint rust --check --cross-dylint",
 )
 
