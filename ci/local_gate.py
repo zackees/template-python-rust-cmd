@@ -10,7 +10,7 @@ Two kinds of lane exist:
   `[workspace.metadata.soldr].targets` triple) and every Dylint library
   (`[workspace.metadata.dylint]`, also per declared cross target via
   `--cross-dylint`); `ci/py_static.py` then runs `ruff check` (with `I`),
-  `ruff format --check`, and `basedpyright` (`GATE-020`). Together that is
+  `ruff format --check`, and `pyrighter` (`GATE-020`). Together that is
   every check the remote `ci.yml:dylint` job runs, and the Bosn-replayed
   `fast` job runs none of them. For optional client-side attestation and push,
   use `./push` (`prooft --push`) against standalone `ci-attestations.yml`.

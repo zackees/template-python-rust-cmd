@@ -28,7 +28,7 @@ is retired per `forge-ci/ci.yml#598`):
 | Gate                   | Command                                                                                         |
 |------------------------|-------------------------------------------------------------------------------------------------|
 | `./ci.py ruff`         | `ruff check` (with `I` import-sorting) + `ruff format --check` over Python sources and scripts |
-| `./ci.py basedpyright` | `basedpyright` (`[tool.basedpyright]` in `pyproject.toml`) over Python sources and scripts      |
+| `./ci.py pyrighter`    | `pyrighter` (`[tool.pyrighter]` in `pyproject.toml`) over Python sources and scripts           |
 
 Both tools are provisioned at script-time via `uv run --no-project --with
 <tool>==<pin>`, so they never trigger a soldr-backend wheel build to lint
@@ -63,7 +63,7 @@ If you add new tooling:
 ## What's intentionally NOT here
 
 - **Legacy Python linters (`pylint`, `mypy`, `flake8`, `black`, `isort`, upstream `pyright`).**
-  Banned fleet-wide by `GATE-020`; use `ruff` and `basedpyright` instead.
+  Banned fleet-wide by `GATE-020`; use `ruff` and `pyrighter` instead.
 - **Unified multi-target Rust lint (`soldr lint rust --check --cross-dylint`).**
   Declared in `Cargo.toml` (`[workspace.metadata.soldr]`,
   `[workspace.metadata.soldr.lint]`, `[workspace.metadata.dylint]`) and
