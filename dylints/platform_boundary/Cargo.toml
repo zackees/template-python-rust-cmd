@@ -19,6 +19,9 @@ rustc_private = true
 
 [workspace]
 
+[workspace.metadata.soldr.toolchain]
+conformance = "allow-unblessed"  # tracking: forge-ci/soldr#5469 expires: 2027-03-31
+
 [profile.release]
 opt-level = 0
 lto = false
