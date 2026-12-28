@@ -463,7 +463,7 @@ jobs:
           dylint: "true"
           # Pinned explicitly to a catalogued nightly Dylint driver matching
           # dylints/platform_boundary/rust-toolchain.toml.
-          dylint-toolchain: "nightly-2026-08-15"
+          dylint-toolchain: "nightly-2026-11-13"
           dylint-targets: ${{ steps.dylint-targets.outputs.targets }}
           prebuild-deps: "none"
           verify-compile-cache: "warn"
