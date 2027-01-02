@@ -295,6 +295,6 @@ pypi = { auth = "oidc", environment = "pypi", mode = "mock" }
 [[exceptions]]
 rule    = "ACT-002"
 path    = "ci/localrun/act_inner.py"
-reason  = "The local act lane predates act2/bosn ci run; migrating the act-run plumbing is its own change"
+reason  = "The local act lane predates act2/bosn ci run; migrating the act-run plumbing is its own change. Re-reviewed 2027-01-02: the migration is still open, and this lane runs only on a developer's machine"
 issue   = "https://github.com/zackees/template-python-rust-cmd/issues/74"
-expires = "2026-12-31"
+expires = "2027-03-31"
